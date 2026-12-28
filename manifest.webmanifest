@@ -1,0 +1,16 @@
+{
+  "name": "Generator Video AI – Andrie Create",
+  "short_name": "Generator Video",
+  "description": "Antarmuka untuk membuat video AI lewat API Google Gemini dengan kunci milik sendiri.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0b1d",
+  "theme_color": "#14102a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

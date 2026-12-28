@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Generator Video AI – Andrie Create</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14102a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Generator Video">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0e0b1d;--panel:#18132f;--ink:#ece8ff;--mute:#9a93c4;--line:#2f2859;--acc:#ff4fd8;--acc2:#00e5ff;--accfg:#12091f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#f5f3ff;--panel:#fff;--ink:#1a1433;--mute:#5d5788;--line:#d8d3f0;--acc:#c21fa3;--acc2:#0a7d92;--accfg:#fff;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:18px 14px 48px}
+.brand{margin:0;font-size:12px;color:var(--mute);letter-spacing:.2em;text-transform:uppercase}
+h1{margin:2px 0 12px;font-size:24px}
+h2{margin:0 0 8px;font-size:14px;color:var(--acc2)}
+.app{display:grid;gap:14px}
+@media(min-width:820px){.app{grid-template-columns:420px minmax(0,1fr);align-items:start}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input[type=text],input[type=password],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:130px;resize:vertical}
+button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 12px;cursor:pointer}
+button.pri{background:linear-gradient(90deg,var(--acc),#8a5cff);border-color:transparent;color:#fff;font-weight:700}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>*{flex:1 1 auto}.row.fit>*{flex:0 0 auto}
+.tip{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.chips button{font-size:12.5px;padding:4px 9px}
+.im{display:flex;gap:8px;align-items:center;margin-top:8px}
+.im img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.im select{flex:1}
+#st{font-size:14px;margin-top:10px;min-height:20px}
+#st.err{color:#ff7a7a}
+.vc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.vc video{width:100%;max-height:70vh;border-radius:8px;background:#000}
+.vc p{margin:8px 0 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+#install{display:none}
+#offline{font-size:12.5px;color:var(--mute);margin:-4px 0 8px}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">Andrie Create</p>
+<h1>Generator Video AI</h1>
+<button id="install" class="pri" style="margin-bottom:10px">Pasang aplikasi</button>
+<div id="offline"></div>
+<div class="app">
+<div>
+  <section class="box">
+    <h2>1. Akun Google AI</h2>
+    <label for="key">Kunci API Gemini</label><input id="key" type="password" autocomplete="off" placeholder="Tempel kunci dari Google AI Studio">
+    <label for="model">Model video</label><input id="model" type="text" list="models" autocomplete="off"><datalist id="models"></datalist>
+    <div class="row fit"><button id="lm">Muat daftar model</button><span class="tip" id="lmi"></span></div>
+    <p class="tip">Kunci hanya tersimpan di browser ini dan dikirim langsung ke Google. Pembuatan video berbayar menurut tarif Google, jadi cek halaman harga mereka.</p>
+  </section>
+  <section class="box">
+    <h2>2. Prompt</h2>
+    <textarea id="prompt" placeholder="Contoh: Continuous single shot, pria berkoko mocha berjalan di gang kampung sehabis hujan, kamera handheld mengikuti dari depan. Tanpa dialog."></textarea>
+    <div class="row chips fit" id="chips"></div>
+    <label for="prev">Lanjutkan dari video sebelumnya (edit atau perpanjang)</label>
+    <select id="prev"><option value="">— video baru —</option></select>
+  </section>
+  <section class="box">
+    <h2>3. Gambar (opsional)</h2>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <button id="addimg">+ Tambah gambar</button>
+    <div id="imgs"></div>
+    <p class="tip">Frame awal = video mulai dari gambar ini. Frame akhir = video berakhir di gambar ini (butuh frame awal). Referensi = menjaga wujud orang atau produk.</p>
+  </section>
+  <section class="box">
+    <h2>4. Format</h2>
+    <div class="row">
+      <div><label for="ar">Rasio</label><select id="ar"><option value="9:16">9:16 (vertikal)</option><option value="16:9">16:9 (lebar)</option></select></div>
+      <div><label for="res">Resolusi</label><select id="res"><option>720p</option><option>360p</option><option>1080p</option><option>4k</option></select></div>
+    </div>
+    <div class="row"><button class="pri" id="gen">Buat video</button><button id="stop" disabled>Batal</button></div>
+    <div id="st"></div>
+  </section>
+</div>
+<div id="out"><div class="tip" id="empty">Video yang selesai akan muncul di sini. Unduh segera setelah jadi, karena video tidak tersimpan di aplikasi ini.</div></div>
+</div>
+</main>
+<script>
+//<core>
+function assemble(prompt,imgs){
+  const first=imgs.find(i=>i.role==='first'),last=imgs.find(i=>i.role==='last'),refs=imgs.filter(i=>i.role==='ref');
+  if(last&&!first)throw new Error('Frame akhir butuh frame awal. Pilih satu gambar sebagai frame awal.');
+  if(imgs.filter(i=>i.role==='first').length>1||imgs.filter(i=>i.role==='last').length>1)throw new Error('Hanya boleh satu frame awal dan satu frame akhir.');
+  const ordered=[...(first?[first]:[]),...(last?[last]:[]),...refs];
+  const tags=(first?'<FIRST_FRAME> ':'')+(last?'<LAST_FRAME> ':'');
+  const tail=refs.length?' Use '+refs.map((_,i)=>'<IMAGE_REF_'+i+'>').join(', ')+(refs.length>1?' as references.':' as a reference.'):'';
+  const text=tags+prompt.trim()+tail;
+  return ordered.length?[...ordered.map(i=>({type:'image',data:i.data,mime_type:i.mime})),{type:'text',text}]:text;
+}
+function findVideo(j){
+  const steps=(j&&j.steps)||[];
+  for(let k=steps.length-1;k>=0;k--){
+    if(steps[k].type==='model_output'){for(const c of (steps[k].content||[]))if(c.type==='video')return c;}
+  }
+  return (j&&j.output_video)||null;
+}
+function textOut(j){
+  const o=[];for(const s of ((j&&j.steps)||[]))if(s.type==='model_output')for(const c of (s.content||[]))if(c.type==='text'&&c.text)o.push(c.text);
+  return o.join(' ').slice(0,300);
+}
+function b64Blob(b64,type){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'video/mp4'});}
+function errMsg(status,j){
+  const m=(j&&j.error&&(j.error.message||j.error))||'';
+  const h={400:'Permintaan ditolak (cek prompt, gambar, atau kunci).',401:'Kunci API tidak valid.',403:'Akses ditolak. Cek kunci API dan apakah model ini boleh Anda pakai.',404:'Model tidak ditemukan. Pakai tombol Muat daftar model.',429:'Batas pemakaian atau kuota tercapai.'}[status];
+  return (h?h+' ':'')+'('+status+') '+String(m).slice(0,300);
+}
+//</core>
+const $=id=>document.getElementById(id);
+const API='https://generativelanguage.googleapis.com/v1beta';
+let S={key:'',model:'gemini-omni-1.1-flash',hist:[]};
+try{const j=JSON.parse(localStorage.getItem('vg1')||'null');if(j)S=Object.assign(S,j);}catch(x){}
+const save=()=>{try{localStorage.setItem('vg1',JSON.stringify(S));}catch(x){}};
+$('key').value=S.key;$('model').value=S.model;
+$('key').oninput=()=>{S.key=$('key').value;save();};
+$('model').oninput=()=>{S.model=$('model').value;save();};
+let imgs=[],busy=false,ctrl=null,timer=null;
+const say=(t,e)=>{$('st').textContent=t;$('st').className=e?'err':'';};
+
+// chips bantu prompt
+[['Satu adegan menerus','Continuous single shot, no scene cuts. '],['Tanpa dialog','No dialogue. '],['Tanpa teks','No text on screen. '],['Musik tenang','Include calm background music. '],['Linimasa','[0-3s] \n[3-6s] \n[6-10s] ']].forEach(c=>{
+  const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{const p=$('prompt');p.value=(p.value?p.value+'\n':'')+c[1];p.focus();};$('chips').appendChild(b);
+});
+function fillPrev(){
+  const cur=$('prev').value;
+  $('prev').innerHTML='<option value="">— video baru —</option>'+S.hist.map(h=>'<option value="'+h.id+'">'+new Date(h.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · '+h.p.replace(/[<>&"]/g,'').slice(0,50)+'</option>').join('');
+  $('prev').value=cur;
+}
+fillPrev();
+
+// gambar
+$('addimg').onclick=()=>$('file').click();
+function readImg(f){return new Promise((res,rej)=>{
+  const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    const u=c.toDataURL('image/jpeg',.92);res({data:u.split(',')[1],mime:'image/jpeg',thumb:u});};
+  i.onerror=()=>rej(new Error('Gambar tidak bisa dibaca.'));i.src=URL.createObjectURL(f);});}
+$('file').onchange=async e=>{
+  for(const f of e.target.files){if(imgs.length>=4)break;try{const o=await readImg(f);o.role=imgs.some(x=>x.role==='first')?'ref':'first';imgs.push(o);}catch(x){say(x.message,1);}}
+  e.target.value='';drawImgs();
+};
+function drawImgs(){
+  $('imgs').innerHTML='';
+  imgs.forEach((o,k)=>{
+    const d=document.createElement('div');d.className='im';
+    const im=document.createElement('img');im.src=o.thumb;im.alt='gambar '+(k+1);
+    const s=document.createElement('select');[['first','Frame awal'],['last','Frame akhir'],['ref','Referensi']].forEach(r=>{const op=document.createElement('option');op.value=r[0];op.textContent=r[1];s.appendChild(op);});
+    s.value=o.role;s.onchange=()=>{o.role=s.value;};
+    const x=document.createElement('button');x.textContent='×';x.onclick=()=>{imgs.splice(k,1);drawImgs();};
+    d.append(im,s,x);$('imgs').appendChild(d);
+  });
+}
+
+// daftar model
+$('lm').onclick=async()=>{
+  const key=$('key').value.trim();if(!key){$('lmi').textContent='Isi kunci dulu.';return;}
+  $('lmi').textContent='Memuat…';
+  try{
+    const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
+    if(!r.ok)throw new Error(errMsg(r.status,j));
+    const ids=(j.models||[]).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/omni|veo/i.test(n));
+    $('models').innerHTML=ids.map(i=>'<option value="'+i+'">').join('');
+    $('lmi').textContent=ids.length?ids.length+' model video ditemukan. Ketuk kolom Model untuk memilih.':'Tidak ada model video di daftar. Ketik nama model secara manual.';
+  }catch(e){$('lmi').textContent='Gagal: '+e.message;}
+};
+
+// unduh video hasil
+async function getBlob(v,key,signal){
+  if(v.data)return b64Blob(v.data,v.mime_type);
+  if(!v.uri)throw new Error('Format hasil tidak dikenali.');
+  const m=v.uri.match(/files\/([^:/?]+)/);
+  if(m){
+    for(let n=0;n<60;n++){
+      const r=await fetch(API+'/files/'+m[1],{headers:{'x-goog-api-key':key},signal});const j=await r.json().catch(()=>({}));
+      const st=String(j.state&&j.state.name||j.state||'');
+      if(st==='ACTIVE')break;if(st==='FAILED')throw new Error('Pembuatan video gagal di server Google.');
+      say('Memproses video di server… ('+(n+1)+')');await new Promise(r=>setTimeout(r,5000));
+    }
+  }
+  let r=await fetch(v.uri,{headers:{'x-goog-api-key':key},signal}).catch(()=>null);
+  if(!r||!r.ok)r=await fetch(v.uri+(v.uri.includes('?')?'&':'?')+'key='+encodeURIComponent(key),{signal});
+  if(!r.ok)throw new Error('Gagal mengunduh video ('+r.status+').');
+  return await r.blob();
+}
+function addCard(blob,prompt,id,meta){
+  $('empty')&&($('empty').style.display='none');
+  const url=URL.createObjectURL(blob),c=document.createElement('div');c.className='vc';
+  const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;
+  const p=document.createElement('p');p.textContent=prompt;
+  const row=document.createElement('div');row.className='row fit';
+  const dl=document.createElement('a');dl.href=url;dl.download='video-ai-'+Date.now()+'.mp4';
+  const b1=document.createElement('button');b1.textContent='⭳ Unduh';b1.className='pri';b1.onclick=()=>dl.click();
+  const b2=document.createElement('button');b2.textContent='Edit atau perpanjang';b2.onclick=()=>{$('prev').value=id;$('prompt').focus();window.scrollTo({top:0,behavior:'smooth'});say('Mode lanjutan dipilih. Tulis perubahan yang diinginkan, misalnya "Make it night. Keep everything else the same."');};
+  const b3=document.createElement('button');b3.textContent='Pakai prompt ini';b3.onclick=()=>{$('prompt').value=prompt;};
+  row.append(b1,b2,b3);c.append(v,p,row);$('out').prepend(c);
+}
+
+// buat video
+async function gen(){
+  if(busy)return;
+  const key=$('key').value.trim(),prompt=$('prompt').value.trim();
+  if(!key){say('Isi kunci API Gemini dulu.',1);return;}
+  if(!prompt){say('Tulis prompt dulu.',1);return;}
+  let input;try{input=assemble(prompt,imgs);}catch(e){say(e.message,1);return;}
+  const body={model:($('model').value.trim()||'gemini-omni-1.1-flash'),input,response_format:{type:'video',aspect_ratio:$('ar').value,resolution:$('res').value,delivery:'uri'}};
+  const pv=$('prev').value;if(pv)body.previous_interaction_id=pv;
+  busy=true;ctrl=new AbortController();$('gen').disabled=true;$('stop').disabled=false;
+  const t0=Date.now();say('Membuat video… 0 dtk');timer=setInterval(()=>say('Membuat video… '+Math.round((Date.now()-t0)/1000)+' dtk. Jangan tutup halaman.'),1000);
+  try{
+    const r=await fetch(API+'/interactions',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(errMsg(r.status,j));
+    const v=findVideo(j);
+    if(!v)throw new Error('Tidak ada video pada hasil. '+(textOut(j)||'Kemungkinan prompt atau gambar ditolak filter keamanan.'));
+    clearInterval(timer);say('Mengunduh video…');
+    const blob=await getBlob(v,key,ctrl.signal);
+    addCard(blob,prompt,j.id,body);
+    S.hist.unshift({id:j.id,p:prompt,t:Date.now()});S.hist=S.hist.slice(0,30);save();fillPrev();
+    say('Selesai dalam '+Math.round((Date.now()-t0)/1000)+' detik. Unduh videonya sekarang.');
+  }catch(e){
+    say(e.name==='AbortError'?'Dibatalkan.':(e.message==='Failed to fetch'?'Gagal terhubung. Cek internet, atau browser memblokir pemanggilan langsung (CORS).':e.message),1);
+  }
+  clearInterval(timer);busy=false;ctrl=null;$('gen').disabled=false;$('stop').disabled=true;
+}
+$('gen').onclick=gen;$('stop').onclick=()=>ctrl&&ctrl.abort();
+
+// PWA
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='✓ Tampilan siap offline (pembuatan video butuh internet)';}).catch(()=>{});
+}
+let def=null;const ib=$('install');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();def=e;ib.style.display='inline-block';});
+ib.onclick=()=>{if(!def)return;def.prompt();def.userChoice.finally(()=>{def=null;ib.style.display='none';});};
+window.addEventListener('appinstalled',()=>{ib.style.display='none';});
+</script>
+</body>
+</html>
